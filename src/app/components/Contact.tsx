@@ -1,112 +1,231 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from "react";
 
-const Contact: React.FC = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionStatus, setSubmissionStatus] = useState<{ success: boolean; message: string } | null>(null);
+// Define a estrutura para cada bloco de ícone na parte inferior
+interface IconBlockProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  linkText: string;
+  href: string;
+}
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setSubmissionStatus(null);
+// Define as props que o componente Contact irá receber
+interface ContactProps {
+  iconBlocks: IconBlockProps[];
+}
 
-    const formData = new FormData(event.currentTarget);
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const message = formData.get('message') as string;
+const Contact: React.FC<ContactProps> = ({ iconBlocks }) => {
+  // Estado para armazenar os dados do formulário
+  const [formData, setFormData] = React.useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneNumber: "",
+    details: "",
+  });
 
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ name, email, message }),
-      });
+  // Função para lidar com a mudança nos inputs
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prevState) => ({
+      ...prevState,
+      [name]: value,
+    }));
+  };
 
-      const result = await response.json();
-
-      if (response.ok) {
-        setSubmissionStatus({ success: true, message: 'Sua mensagem foi enviada com sucesso! Logo retornaremos seu contato.' });
-        (event.target as HTMLFormElement).reset();
-      } else {
-        setSubmissionStatus({ success: false, message: result.error || 'Ocorreu um erro ao enviar a mensagem.' });
-      }
-    } catch (error) {
-      console.error('Erro de conexão:', error);
-      setSubmissionStatus({ success: false, message: 'Não foi possível conectar ao servidor. Tente novamente.' });
-    } finally {
-      setIsSubmitting(false);
-    }
+  // Função para lidar com o envio do formulário
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    // Aqui você pode adicionar a lógica para enviar os dados do formulário
+    console.log("Form data submitted:", formData);
+    alert("Inquiry sent! Check the console for the form data.");
   };
 
   return (
-    <div className='py-16 bg-white' id='contato'>
-      <section className="py-16 md:py-24 ">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <h2 className="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-12">Entre em Contato</h2>
-          <div className="flex flex-col md:flex-row gap-8">
-            <div className="md:w-1/2 p-6 bg-gray-50 rounded-xl shadow-inner">
-              <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">Envie-nos uma Mensagem</h3>
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                <div>
-                  <label htmlFor="name" className="block text-gray-700 text-sm font-bold mb-2">Nome:</label>
-                  <input type="text" id="name" name="name" required className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder="Seu Nome" />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-gray-700 text-sm font-bold mb-2">Email:</label>
-                  <input type="email" id="email" name="email" required className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder="seu.email@exemplo.com" />
-                </div>
-                <div>
-                  <label htmlFor="message" className="block text-gray-700 text-sm font-bold mb-2">Mensagem:</label>
-                  <textarea id="message" name="message" rows={5} required className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" placeholder="Sua mensagem..."></textarea>
-                </div>
-                <button type="submit" disabled={isSubmitting} className="w-full bg-[#023cfa] text-white hover:bg-[#030030] font-bold py-3 px-4 rounded-full focus:outline-none focus:shadow-outline transition duration-300 ease-in-out transform hover:scale-105 disabled:bg-gray-400 disabled:cursor-not-allowed">
-                  {isSubmitting ? 'Enviando...' : 'Enviar Mensagem'}
-                </button>
-                {submissionStatus && (
-                  <p className={`mt-4 text-center text-sm font-semibold ${submissionStatus.success ? 'text-green-600' : 'text-red-600'}`}>
-                    {submissionStatus.message}
-                  </p>
-                )}
-              </form>
-            </div>
-            <div className="md:w-1/2 p-6 bg-gray-50 rounded-xl shadow-inner flex flex-col justify-between">
-              <div>
-                <h3 className="text-2xl font-semibold text-gray-800 mb-6 text-center">Nossos Detalhes</h3>
-                <div className="text-lg leading-relaxed text-gray-700 text-center space-y-4 mb-8">
-                  <p className="font-semibold">Email: <a href="mailto:info@lordtecnologia.com.br" className="text-[#023cfa] hover:underline">info@lordtecnologia.com.br</a></p>
-                  <p className="font-semibold">Telefone: <a href="tel:+5511947554873" className="text-[#023cfa] hover:underline">+55 (11) 94755-4873</a></p>
-                  <p className="font-semibold">
-                    Endereço: <a
-                      href="https://www.google.com/maps/search/?api=1&query=Rua%20Silva%20Bueno%202122%20sala%2034"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#023cfa] hover:underline"
-                    >
-                      Rua Silva Bueno 2122 sala 34
-                    </a>
-                  </p>
-                </div>
-              </div>
-              <div className="mt-8 rounded-lg overflow-hidden shadow-md w-full" style={{ height: '300px' }}>
-                <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3656.7440000000005!2d-46.6083379844781!3d-23.57864798468305!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59b4c0b0c201%3A0x6d9a8c1e4b0c201!2sRua%20Silva%20Bueno%2C%202122%20-%20Ipiranga%2C%20S%C3%A3o%20Paulo%20-%20SP%2C%2004208-002!5e0!3m2!1spt-BR!2sbr!4v1678912345678!5m2!1spt-BR!2sbr"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title="Google Map of Rua Silva Bueno 2122 sala 34"
-                ></iframe>
-              </div>
-            </div>
-          </div>
+    // <!-- Contact Us -->
+    <div className="max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
+      <div className="max-w-xl mx-auto">
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-gray-800 sm:text-4xl dark:text-white">
+            Contact us
+          </h1>
+          <p className="mt-1 text-gray-600 dark:text-neutral-400">
+            We&apos;d love to talk about how we can help you.
+          </p>
         </div>
-      </section>
+      </div>
+
+      <div className="mt-12 max-w-lg mx-auto">
+        {/* <!-- Card --> */}
+        <div className="flex flex-col border border-gray-200 rounded-xl p-4 sm:p-6 lg:p-8 dark:border-neutral-700">
+          <h2 className="mb-8 text-xl font-semibold text-gray-800 dark:text-neutral-200">
+            Fill in the form
+          </h2>
+
+          <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 lg:gap-6">
+              {/* <!-- Grid --> */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+                <div>
+                  <label
+                    htmlFor="firstName"
+                    className="block mb-2 text-sm text-gray-700 font-medium dark:text-white"
+                  >
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    id="firstName"
+                    value={formData.firstName}
+                    onChange={handleChange}
+                    className="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="lastName"
+                    className="block mb-2 text-sm text-gray-700 font-medium dark:text-white"
+                  >
+                    Last Name
+                  </label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    id="lastName"
+                    value={formData.lastName}
+                    onChange={handleChange}
+                    className="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                  />
+                </div>
+              </div>
+              {/* <!-- End Grid --> */}
+
+              {/* <!-- Grid --> */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block mb-2 text-sm text-gray-700 font-medium dark:text-white"
+                  >
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    className="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="phoneNumber"
+                    className="block mb-2 text-sm text-gray-700 font-medium dark:text-white"
+                  >
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    name="phoneNumber"
+                    id="phoneNumber"
+                    value={formData.phoneNumber}
+                    onChange={handleChange}
+                    className="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                  />
+                </div>
+              </div>
+              {/* <!-- End Grid --> */}
+
+              <div>
+                <label
+                  htmlFor="details"
+                  className="block mb-2 text-sm text-gray-700 font-medium dark:text-white"
+                >
+                  Details
+                </label>
+                <textarea
+                  id="details"
+                  name="details"
+                  rows={4}
+                  value={formData.details}
+                  onChange={handleChange}
+                  className="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600"
+                ></textarea>
+              </div>
+            </div>
+            {/* <!-- End Grid --> */}
+
+            <div className="mt-6 grid">
+              <button
+                type="submit"
+                className="w-full py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-hidden focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+              >
+                Send inquiry
+              </button>
+            </div>
+
+            <div className="mt-3 text-center">
+              <p className="text-sm text-gray-500 dark:text-neutral-500">
+                We&apos;ll get back to you in 1-2 business days.
+              </p>
+            </div>
+          </form>
+        </div>
+        {/* <!-- End Card --> */}
+      </div>
+
+      <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 items-center gap-4 lg:gap-8">
+        {iconBlocks.map((block, index) => (
+          // <!-- Icon Block -->
+          <a
+            key={index}
+            className="group flex flex-col h-full text-center rounded-lg hover:bg-gray-100 focus:outline-hidden focus:bg-gray-100 p-4 sm:p-6 dark:hover:bg-neutral-500/10 dark:focus:bg-neutral-500/10"
+            href={block.href}
+          >
+            <div className="size-9 text-gray-800 mx-auto dark:text-neutral-200">
+              {block.icon}
+            </div>
+            <div className="mt-5">
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-neutral-200">
+                {block.title}
+              </h3>
+              <p className="mt-1 text-gray-500 dark:text-neutral-500">
+                {block.description}
+              </p>
+              <p className="mt-5 inline-flex items-center gap-x-1 font-medium text-blue-600 dark:text-blue-500">
+                {block.linkText}
+                <svg
+                  className="shrink-0 size-4 transition ease-in-out group-hover:translate-x-1 group-focus:translate-x-1"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </p>
+            </div>
+          </a>
+          // <!-- End Icon Block -->
+        ))}
+      </div>
     </div>
+    // <!-- End Contact Us -->
   );
-}
+};
 
 export default Contact;

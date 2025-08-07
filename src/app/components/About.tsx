@@ -1,65 +1,56 @@
-import React from 'react'
-import Image from 'next/image';
+import React from "react";
+import Image from "next/image"; // Importa o componente Image
 
-function About() {
-  // 1. Definimos as mesmas constantes para o link do WhatsApp
-  const numeroWhatsapp = "5511947554873";
-  // Podemos personalizar a mensagem para dar mais contexto ao clique
-  const mensagemPadrao = "Olá! Gostaria de saber mais, e conhecer os serviços da Lord Tecnologia";
-  const whatsappUrl = `https://wa.me/${numeroWhatsapp}?text=${encodeURIComponent(mensagemPadrao)}`;
-
+const About: React.FC = () => {
   return (
-    <div className="py-16" id="sobre">
-      <section className="md:py-24 overflow-hidden">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="flex flex-col md:flex-row items-center md:items-center gap-12 ">
-            {/* Text Content */}
-            <div className="md:w-1/2 text-center md:text-left">
-              <p className="text-sm font-semibold text-[#030030] uppercase mb-2">SOBRE A LORD TECNOLOGIA</p>
-              <h2 className="text-4xl md:text-5xl font-extrabold leading-tight text-gray-800 mb-6">
-                Conectando o Futuro: Soluções Completas em Telecomunicações.
+    <section>
+      <div className="mx-auto max-w-screen-2xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="bg-blue-600 p-8 md:p-12 lg:px-16 lg:py-24">
+            <div className="mx-auto max-w-xl text-center">
+              <h2 className="text-2xl font-bold text-white md:text-3xl">
+                Lorem, ipsum dolor sit amet consectetur adipisicing elit
               </h2>
-              <p className="text-lg leading-relaxed text-gray-700 mb-8">
-                Somos especialistas na área de telecomunicações, dedicados a fornecer internet de alta qualidade e soluções de infraestrutura robustas. Nossa missão é conectar pessoas e empresas com o que há de mais moderno em redes de fibra óptica, garantindo comunicação eficiente e segura.
+
+              <p className="hidden text-white/90 sm:mt-4 sm:block">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Et,
+                egestas tempus tellus etiam sed. Quam a scelerisque amet
+                ullamcorper eu enim et fermentum, augue. Aliquet amet volutpat
+                quisque ut interdum tincidunt duis.
               </p>
-              <p className="text-lg leading-relaxed text-gray-700 mb-8">
-                Oferecemos internet dedicada para clientes corporativos, assegurando estabilidade e velocidade para suas operações críticas. Além disso, atendemos condomínios com soluções personalizadas, levando conectividade de ponta para todos os moradores. Nossa expertise abrange desde o planejamento e implementação de infraestrutura de rede até a manutenção e otimização contínua.
-              </p>
-              <p className="text-lg leading-relaxed text-gray-700 mb-8">
-                Com um foco incansável na inovação, estamos sempre explorando novas tecnologias para aprimorar nossos serviços e expandir nossa capacidade. Acreditamos que uma infraestrutura de rede sólida é a base para o sucesso no mundo digital de hoje.
-              </p>
-              
-              {/* 2. BOTÃO "SAIBA MAIS" ATUALIZADO */}
-              <a 
-                href={whatsappUrl} 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#023cfa] text-white hover:bg-[#030030] px-8 py-3 rounded-full text-lg font-semibold shadow-lg transition duration-300 ease-in-out transform hover:scale-105"
-              >
-                Saiba Mais
-              </a>
-            </div>
-            
-            {/* Image Section */}
-            <div className="md:w-1/2 flex justify-center md:justify-end relative">
-              <div className="absolute top-0 left-0 w-32 h-32 bg-indigo-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
-              <div className="absolute bottom-0 right-0 w-48 h-48 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
-              <Image
-                src="/assets/data center.jpg"
-                alt="data center" width={7000} height={7000}
-                className="rounded-lg shadow-xl w-full max-w-md h-auto object-cover relative z-10"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.onerror = null;
-                  target.src = 'https://placehold.co/400x300/6366F1/FFFFFF?text=Imagem+Nao+Encontrada';
-                }}
-              />
+
+              <div className="mt-4 md:mt-8">
+                <a
+                  href="#"
+                  className="inline-block rounded-sm border border-white bg-white px-12 py-3 text-sm font-medium text-blue-500 transition hover:bg-transparent hover:text-white focus:ring-3 focus:ring-yellow-400 focus:outline-hidden"
+                >
+                  Get Started Today
+                </a>
+              </div>
             </div>
           </div>
+
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-1 lg:grid-cols-2">
+            <Image
+              alt="Pessoa trabalhando em um laptop"
+              src="https://images.unsplash.com/photo-1621274790572-7c32596bc67f?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=654&q=80"
+              width={654}
+              height={800}
+              className="h-40 w-full object-cover sm:h-56 md:h-full"
+            />
+
+            <Image
+              alt="Pessoa sorrindo e usando óculos"
+              src="https://images.unsplash.com/photo-1567168544813-cc03465b4fa8?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=774&q=80"
+              width={774}
+              height={800}
+              className="h-40 w-full object-cover sm:h-56 md:h-full"
+            />
+          </div>
         </div>
-      </section>
-    </div>
-  )
-}
+      </div>
+    </section>
+  );
+};
 
 export default About;
